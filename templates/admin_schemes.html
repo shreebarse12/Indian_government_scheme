@@ -1,7 +1,514 @@
-{% extends "base.html" %}{% block title %}Manage schemes | Scheme Finder{% endblock %}
+
+{% extends "base.html" %}
+{% block title %}Manage Schemes | Scheme Finder{% endblock %}
+
 {% block content %}
-<div class="page-heading"><div><span class="eyebrow">ADMINISTRATION</span><h1>Manage schemes</h1><p>Add, update or remove scheme records in the database.</p></div><a class="btn btn-primary" href="{{ url_for('admin_scheme_new') }}">＋ Add new scheme</a></div>
-<div class="admin-table-wrap"><table class="table align-middle mb-0"><thead><tr><th>Scheme</th><th>Category</th><th>Ministry</th><th class="text-end">Actions</th></tr></thead><tbody>
-{% for s in schemes %}<tr><td><strong>{{ s.name }}</strong><small class="d-block text-muted">ID: {{ s.id }}</small></td><td>{{ s.category_name or '—' }}</td><td>{{ s.ministry_name or '—' }}</td><td class="text-end"><a class="btn btn-sm btn-outline-dark" href="{{ url_for('admin_scheme_edit', scheme_id=s.id) }}">Edit</a> <form class="d-inline" method="post" action="{{ url_for('admin_scheme_delete', scheme_id=s.id) }}" onsubmit="return confirm('Delete this scheme? This cannot be undone.');"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></td></tr>
-{% else %}<tr><td colspan="4" class="text-center py-5">No schemes are in the database.</td></tr>{% endfor %}</tbody></table></div>
+
+{% set ns = namespace(ministries=[], categories=[]) %}
+
+{% for s in schemes %}
+    {% if s.ministry_name and s.ministry_name not in ns.ministries %}
+        {% set _ = ns.ministries.append(s.ministry_name) %}
+    {% endif %}
+
+    {% if s.category_name and s.category_name not in ns.categories %}
+        {% set _ = ns.categories.append(s.category_name) %}
+    {% endif %}
+{% endfor %}
+
+<style>
+    .admin-dashboard {
+        padding: 25px 0;
+    }
+
+    /* KPI Cards */
+    .kpi-card {
+        background: #fff;
+        border: 1px solid #e9edf3;
+        border-radius: 14px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        height: 100%;
+        transition: .2s;
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0,0,0,.05);
+    }
+
+    /* Professional SVG Icons */
+    .kpi-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .kpi-icon svg {
+        width: 25px;
+        height: 25px;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .blue {
+        background: #eaf2ff;
+        color: #2563eb;
+    }
+
+    .purple {
+        background: #f1eaff;
+        color: #7c3aed;
+    }
+
+    .orange {
+        background: #fff2e5;
+        color: #ea580c;
+    }
+
+    .kpi-label {
+        color: #8792a2;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .kpi-value {
+        font-size: 26px;
+        font-weight: 750;
+        color: #243247;
+    }
+
+    /* Search and Filters */
+    .filter-area {
+        background: #fff;
+        border: 1px solid #e9edf3;
+        border-radius: 12px;
+        padding: 18px;
+        margin-top: 25px;
+        margin-bottom: 18px;
+    }
+
+    .filter-input {
+        height: 42px;
+        border-radius: 8px;
+        font-size: 13px;
+        border: 1px solid #e1e6ee;
+        box-shadow: none !important;
+    }
+
+    .filter-input:focus {
+        border-color: #5794dc;
+    }
+
+    .input-group-text {
+        height: 42px;
+        border-radius: 8px 0 0 8px;
+    }
+
+    .input-group .form-control {
+        border-radius: 0 8px 8px 0;
+    }
+
+    /* Edit and Delete Buttons */
+    .action-buttons {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 7px;
+        white-space: nowrap;
+    }
+
+    .action-buttons form {
+        display: inline-flex;
+        margin: 0;
+    }
+
+    .action-buttons .btn {
+        min-width: 65px;
+    }
+
+    @media(max-width: 576px) {
+        .action-buttons {
+            gap: 5px;
+        }
+
+        .action-buttons .btn {
+            min-width: auto;
+            padding: 5px 8px;
+        }
+    }
+</style>
+
+
+<div class="admin-dashboard">
+
+    <!-- Page Heading -->
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">ADMINISTRATION</span>
+            <h1>Manage schemes</h1>
+            <p>Add, update or remove scheme records in the database.</p>
+        </div>
+
+        <a class="btn btn-primary"
+           href="{{ url_for('admin_scheme_new') }}">
+            ＋ Add new scheme
+        </a>
+    </div>
+
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mt-3">
+
+        <!-- Total Schemes -->
+        <div class="col-md-4">
+            <div class="kpi-card">
+
+                <div class="kpi-icon blue">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <path d="M14 2v6h6"/>
+                        <path d="M8 13h8M8 17h8"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="kpi-label">Total Schemes</div>
+                    <div class="kpi-value">{{ schemes|length }}</div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- Total Ministries -->
+        <div class="col-md-4">
+            <div class="kpi-card">
+
+                <div class="kpi-icon purple">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 21h18"/>
+                        <path d="M5 21V8l7-5 7 5v13"/>
+                        <path d="M9 21v-5h6v5"/>
+                        <path d="M9 10h.01M15 10h.01"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="kpi-label">Total Ministries</div>
+                    <div class="kpi-value">{{ ns.ministries|length }}</div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- Total Categories -->
+        <div class="col-md-4">
+            <div class="kpi-card">
+
+                <div class="kpi-icon orange">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="kpi-label">Total Categories</div>
+                    <div class="kpi-value">{{ ns.categories|length }}</div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Search and Filters -->
+    <div class="filter-area">
+
+        <div class="row g-3">
+
+            <!-- Search -->
+            <div class="col-lg-5 col-md-12">
+
+                <div class="input-group">
+
+                    <span class="input-group-text bg-white border-end-0">
+                        <svg width="17" height="17"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path d="m20 20-4-4"/>
+                        </svg>
+                    </span>
+
+                    <input type="text"
+                           id="schemeSearch"
+                           class="form-control filter-input border-start-0"
+                           placeholder="Search schemes by name...">
+
+                </div>
+
+            </div>
+
+
+            <!-- Category Filter -->
+            <div class="col-lg-3 col-md-6">
+
+                <select id="categoryFilter"
+                        class="form-select filter-input">
+
+                    <option value="">All Categories</option>
+
+                    {% for category in ns.categories|sort %}
+                        <option value="{{ category|lower }}">
+                            {{ category }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- Ministry Filter -->
+            <div class="col-lg-3 col-md-6">
+
+                <select id="ministryFilter"
+                        class="form-select filter-input">
+
+                    <option value="">All Ministries</option>
+
+                    {% for ministry in ns.ministries|sort %}
+                        <option value="{{ ministry|lower }}">
+                            {{ ministry }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- Reset Button -->
+            <div class="col-lg-1 col-md-12">
+
+                <button type="button"
+                        id="resetFilters"
+                        class="btn btn-outline-secondary w-100 filter-input"
+                        title="Reset filters">
+
+                    <svg width="18" height="18"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round">
+
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                        <path d="M3 3v5h5"/>
+
+                    </svg>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Schemes Table - Original Design Preserved -->
+    <div class="admin-table-wrap">
+
+        <table class="table align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>Scheme</th>
+                    <th>Category</th>
+                    <th>Ministry</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+
+
+            <tbody id="schemeTable">
+
+                {% for s in schemes %}
+
+                <tr class="scheme-row"
+                    data-name="{{ s.name|lower }}"
+                    data-category="{{ (s.category_name or '')|lower }}"
+                    data-ministry="{{ (s.ministry_name or '')|lower }}">
+
+                    <td>
+                        <strong>{{ s.name }}</strong>
+                        <small class="d-block text-muted">
+                            ID: {{ s.id }}
+                        </small>
+                    </td>
+
+                    <td>{{ s.category_name or '—' }}</td>
+
+                    <td>{{ s.ministry_name or '—' }}</td>
+
+                    <td class="text-end">
+
+                        <div class="action-buttons">
+
+                            <!-- Edit Button -->
+                            <a class="btn btn-sm btn-outline-dark"
+                               href="{{ url_for('admin_scheme_edit', scheme_id=s.id) }}">
+                                Edit
+                            </a>
+
+
+                            <!-- Delete Button -->
+                            <form method="post"
+                                  action="{{ url_for('admin_scheme_delete', scheme_id=s.id) }}"
+                                  onsubmit="return confirm('Delete this scheme? This cannot be undone.');">
+
+                                <button class="btn btn-sm btn-outline-danger"
+                                        type="submit">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4" class="text-center py-5">
+                        No schemes are in the database.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+
+                <!-- No Search Results -->
+                <tr id="noResults" style="display:none;">
+                    <td colspan="4" class="text-center py-5">
+                        No matching schemes found.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Record Count -->
+    <div class="text-muted small mt-3">
+        Showing
+        <strong id="visibleCount">{{ schemes|length }}</strong>
+        of {{ schemes|length }} schemes
+    </div>
+
+</div>
+
+
+<!-- Search and Filter JavaScript -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const search = document.getElementById("schemeSearch");
+    const category = document.getElementById("categoryFilter");
+    const ministry = document.getElementById("ministryFilter");
+    const reset = document.getElementById("resetFilters");
+
+    const rows = document.querySelectorAll(".scheme-row");
+    const count = document.getElementById("visibleCount");
+    const noResults = document.getElementById("noResults");
+
+
+    function filterSchemes() {
+
+        const searchValue = search.value.toLowerCase().trim();
+        const categoryValue = category.value;
+        const ministryValue = ministry.value;
+
+        let visible = 0;
+
+        rows.forEach(row => {
+
+            const matchesSearch =
+                row.dataset.name.includes(searchValue);
+
+            const matchesCategory =
+                !categoryValue ||
+                row.dataset.category === categoryValue;
+
+            const matchesMinistry =
+                !ministryValue ||
+                row.dataset.ministry === ministryValue;
+
+            const show =
+                matchesSearch &&
+                matchesCategory &&
+                matchesMinistry;
+
+            row.style.display = show ? "" : "none";
+
+            if (show) {
+                visible++;
+            }
+
+        });
+
+        count.textContent = visible;
+
+        noResults.style.display =
+            visible === 0 ? "" : "none";
+    }
+
+
+    // Search Event
+    search.addEventListener("input", filterSchemes);
+
+
+    // Category Filter Event
+    category.addEventListener("change", filterSchemes);
+
+
+    // Ministry Filter Event
+    ministry.addEventListener("change", filterSchemes);
+
+
+    // Reset All Filters
+    reset.addEventListener("click", function () {
+
+        search.value = "";
+        category.value = "";
+        ministry.value = "";
+
+        filterSchemes();
+
+    });
+
+});
+</script>
+
 {% endblock %}
