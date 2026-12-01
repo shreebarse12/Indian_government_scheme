@@ -1,14 +1,342 @@
-{% extends "base.html" %}{% block title %}{{ scheme.name }} | Scheme Finder{% endblock %}
-{% block content %}<a href="{{ url_for('home') }}" class="text-decoration-none">← Back to schemes</a><article class="card shadow-sm mt-3"><div class="card-body p-4">
-<span class="badge text-bg-primary">{{ scheme.category_name or 'Scheme' }}</span><h1 class="h2 mt-2">{{ scheme.name }}</h1>
-<p>{{ scheme.description or 'Description not available.' }}</p><hr>
-<h2 class="h5">Benefits</h2><p>{{ scheme.benefits or 'Not specified in the database.' }}</p>
-<h2 class="h5">Documents required</h2><p>{{ scheme.documents_required or 'Not specified in the database.' }}</p>
-<h2 class="h5">Application process</h2><p>{{ scheme.application_process or 'Please refer to the official scheme guidelines.' }}</p>
-{% if scheme.application_url %}<a class="btn btn-primary mb-3" href="{{ scheme.application_url }}" target="_blank" rel="noopener">Official application page</a>{% endif %}
-<h2 class="h5">Ministry and category</h2><p>{{ scheme.ministry_name or 'Not specified' }} · {{ scheme.category_name or 'Not specified' }}</p>
-<h2 class="h5">Applicable states</h2><p>{{ applicable_states|join(', ') if applicable_states else 'State mapping not available' }}</p>
-<h2 class="h5">Eligibility criteria</h2>
-{% for e in eligibility %}<div class="border rounded p-3 mb-2"><p class="mb-1"><strong>Age:</strong> {{ e.min_age if e.min_age is not none else 'Not specified' }} – {{ e.max_age if e.max_age is not none else 'Not specified' }}</p><p class="mb-1"><strong>Gender:</strong> {{ e.gender or 'Not specified' }}</p><p class="mb-1"><strong>Maximum annual income:</strong> {{ '₹{:,.2f}'.format(e.max_annual_income) if e.max_annual_income is not none else 'Not specified' }}</p><p class="mb-0">{{ e.eligibility_description or '' }}</p></div>{% else %}<p>Eligibility details are not available in the database.</p>{% endfor %}
-<p class="text-muted small mt-3">Last apply date in database: {{ scheme.last_apply_date or 'Not specified' }}</p>
-</div></article>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}{{ scheme.name }} | Scheme Finder{% endblock %}
+
+{% block content %}
+
+<style>
+    .scheme-page {
+        max-width: 1100px;
+        margin: 30px auto;
+    }
+
+    .scheme-header {
+        background: linear-gradient(135deg, #123c69, #2878b5);
+        color: white;
+        padding: 40px;
+        border-radius: 18px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .scheme-header::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        background: rgba(255,255,255,.08);
+        border-radius: 50%;
+        right: -50px;
+        top: -80px;
+    }
+
+    .scheme-header h1 {
+        font-weight: 700;
+        font-size: 30px;
+        margin-top: 15px;
+    }
+
+    .scheme-header p {
+        color: #e2edfa;
+        max-width: 750px;
+        line-height: 1.7;
+    }
+
+    .scheme-badge {
+        background: rgba(255,255,255,.18);
+        border: 1px solid rgba(255,255,255,.3);
+        padding: 7px 15px;
+        border-radius: 30px;
+        font-size: 13px;
+    }
+
+    .info-card {
+        background: #fff;
+        border: 1px solid #e9edf3;
+        border-radius: 14px;
+        padding: 23px;
+        height: 100%;
+        transition: .25s;
+    }
+
+    .info-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,.06);
+    }
+
+    .section-icon {
+        width: 43px;
+        height: 43px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #eaf2ff;
+        color: #2363b5;
+        border-radius: 11px;
+        font-size: 20px;
+        margin-bottom: 14px;
+    }
+
+    .section-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: #243247;
+        margin-bottom: 12px;
+    }
+
+    .section-content {
+        color: #64748b;
+        line-height: 1.7;
+        font-size: 14px;
+        white-space: pre-line;
+    }
+
+    .detail-box {
+        background: #f8fafc;
+        border: 1px solid #edf0f5;
+        padding: 14px;
+        border-radius: 10px;
+        height: 100%;
+    }
+
+    .detail-label {
+        color: #8491a3;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .detail-value {
+        color: #26364a;
+        font-weight: 600;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .eligibility-card {
+        border: 1px solid #e8edf4;
+        border-radius: 12px;
+        padding: 20px;
+        background: #fff;
+        margin-bottom: 15px;
+    }
+
+    .eligibility-card p {
+        font-size: 14px;
+        color: #536174;
+    }
+
+    .apply-btn {
+        background: #fff;
+        color: #185ca8;
+        border: none;
+        border-radius: 9px;
+        padding: 12px 22px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: .2s;
+    }
+
+    .apply-btn:hover {
+        background: #eaf2ff;
+        color: #123c69;
+    }
+
+    .back-link {
+        color: #2563a6;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        margin-bottom: 20px;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    .last-date {
+        background: #fff8e8;
+        border: 1px solid #f5e4b9;
+        padding: 14px 18px;
+        border-radius: 10px;
+        color: #936514;
+        font-size: 13px;
+    }
+
+    @media(max-width: 576px) {
+        .scheme-header {
+            padding: 25px;
+        }
+
+        .scheme-header h1 {
+            font-size: 23px;
+        }
+    }
+</style>
+
+<div class="scheme-page">
+
+    <a href="{{ url_for('home') }}" class="back-link">
+        ← Back to all schemes
+    </a>
+
+    <!-- Scheme Header -->
+    <div class="scheme-header mb-4">
+        <span class="scheme-badge">
+            {{ scheme.category_name or 'Government Scheme' }}
+        </span>
+
+        <h1>{{ scheme.name }}</h1>
+
+        <p class="mb-4">
+            {{ scheme.description or 'Description not available.' }}
+        </p>
+
+        {% if scheme.application_url %}
+        <a href="{{ scheme.application_url }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="apply-btn">
+            Apply for this Scheme ↗
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Scheme Information -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6">
+            <div class="info-card">
+                <div class="section-icon">🎁</div>
+                <h5 class="section-title">Scheme Benefits</h5>
+                <div class="section-content">
+                    {{ scheme.benefits or 'Benefits are not specified in the database.' }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="info-card">
+                <div class="section-icon">📄</div>
+                <h5 class="section-title">Required Documents</h5>
+                <div class="section-content">
+                    {{ scheme.documents_required or 'Documents are not specified in the database.' }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="info-card">
+                <div class="section-icon">📋</div>
+                <h5 class="section-title">Application Process</h5>
+                <div class="section-content">
+                    {{ scheme.application_process or 'Please refer to the official scheme guidelines.' }}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Ministry and Category -->
+    <div class="info-card mb-4">
+        <h5 class="section-title">🏛️ Scheme Information</h5>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="detail-box">
+                    <div class="detail-label">MINISTRY</div>
+                    <div class="detail-value">
+                        {{ scheme.ministry_name or 'Not specified' }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="detail-box">
+                    <div class="detail-label">CATEGORY</div>
+                    <div class="detail-value">
+                        {{ scheme.category_name or 'Not specified' }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="detail-box">
+                    <div class="detail-label">APPLICABLE STATES</div>
+                    <div class="detail-value">
+                        {{ applicable_states|join(', ') if applicable_states else 'State mapping not available' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Eligibility Criteria -->
+    <div class="info-card mb-4">
+        <div class="section-icon">👥</div>
+        <h5 class="section-title">Eligibility Criteria</h5>
+        <p class="section-content mb-4">
+            Check the eligibility requirements before applying for this scheme.
+        </p>
+
+        {% for e in eligibility %}
+        <div class="eligibility-card">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <div class="detail-label">AGE LIMIT</div>
+                    <div class="detail-value">
+                        {{ e.min_age if e.min_age is not none else 'Not specified' }}
+                        –
+                        {{ e.max_age if e.max_age is not none else 'Not specified' }}
+                        years
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">GENDER</div>
+                    <div class="detail-value">
+                        {{ e.gender or 'Not specified' }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">MAXIMUM ANNUAL INCOME</div>
+                    <div class="detail-value">
+                        {{ '₹{:,.2f}'.format(e.max_annual_income) if e.max_annual_income is not none else 'Not specified' }}
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="detail-label">ADDITIONAL REQUIREMENTS</div>
+                    <div class="section-content">
+                        {{ e.eligibility_description or 'No additional requirements specified.' }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-light border mb-0">
+            Eligibility details are not available in the database.
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Last Date -->
+    <div class="last-date mb-4">
+        <strong>📅 Last Application Date:</strong>
+        {{ scheme.last_apply_date or 'Not specified in the database' }}
+    </div>
+
+    <div class="text-center text-muted small pb-4">
+        Scheme Finder | Government Scheme Information Portal
+        <br>
+        Please verify the latest eligibility and application details on the official website.
+    </div>
+
+</div>
+
+{% endblock %}
