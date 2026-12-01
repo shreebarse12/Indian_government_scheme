@@ -1,28 +1,161 @@
 {% extends "base.html" %}
 {% block title %}Dashboard | Scheme Finder{% endblock %}
 {% block content %}
-<section class="welcome-panel">
-  <div class="welcome-copy">
-    <span class="eyebrow">GOVERNMENT SCHEME DISCOVERY</span>
-    <h1>Find support. Discover opportunities.</h1>
-    <p>Explore government schemes and narrow them down using your profile, location and needs.</p>
-    <a class="btn btn-light btn-lg fw-semibold" href="{{ url_for('filter_schemes') }}">Explore schemes <span aria-hidden="true">→</span></a>
+
+<!-- myScheme-Inspired Split Hero Section -->
+<section class="ms-hero">
+  <div class="ms-hero-content">
+    <div class="ms-pill">
+      <span class="ms-pill-dot"></span>
+      <span>#GOVERNMENTSCHEMESFORYOU</span>
+    </div>
+    <h1><span>Discover</span> government schemes for you...</h1>
+    <p class="ms-subtitle">Find Personalised Schemes Based on Eligibility — search across central and state welfare programs in one place.</p>
+
+    <div class="ms-hero-actions">
+      <a class="ms-cta-primary" href="{{ url_for('filter_schemes') }}">
+        <span>Find Schemes For You</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <form class="ms-search-bar" action="{{ url_for('filter_schemes') }}" method="get" role="search">
+      <svg class="ms-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" name="q" placeholder="Enter scheme name to search (e.g. PM Kisan, Scholarship, Mudra)..." aria-label="Search schemes">
+      <button type="submit">Search</button>
+    </form>
   </div>
-  <div class="welcome-mark" aria-hidden="true"><span>₹</span><small>PUBLIC<br>BENEFITS</small></div>
+
+  <div class="ms-hero-visual" aria-hidden="true">
+    <div class="ms-emblem-card">
+      <div class="ms-tricolor-strip"></div>
+      <div class="ms-rupee-ring">
+        <span>₹</span>
+      </div>
+      <strong>Direct Citizen Benefits</strong>
+      <small>Central &amp; State Schemes Portal</small>
+      <div class="ms-mini-tags">
+        <span>Eligibility Check</span>
+        <span>Verified Links</span>
+      </div>
+    </div>
+  </div>
 </section>
-<section class="stats-grid" aria-label="Scheme database overview">
-  <a class="stat-card stat-primary" href="{{ url_for('filter_schemes') }}">
-    <span class="stat-icon">▤</span><span class="stat-label">Total schemes</span>
-    <strong>{{ total_schemes }}</strong><span class="stat-hint">Click to search all schemes →</span>
+
+<!-- myScheme 3-Metric Strip -->
+<section class="ms-stats-grid" aria-label="Scheme database overview">
+  <a class="ms-stat-card ms-stat-green" href="{{ url_for('filter_schemes') }}">
+    <div class="ms-stat-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    </div>
+    <div class="ms-stat-info">
+      <strong>{{ total_schemes }}</strong>
+      <span class="ms-stat-title">Total Schemes</span>
+      <span class="ms-stat-link">Explore all schemes →</span>
+    </div>
   </a>
-  <a class="stat-card" href="{{ url_for('filter_schemes') }}">
-    <span class="stat-icon">▦</span><span class="stat-label">Categories</span>
-    <strong>{{ total_categories }}</strong><span class="stat-hint">Explore schemes by category →</span>
+
+  <a class="ms-stat-card ms-stat-teal" href="{{ url_for('filter_schemes') }}">
+    <div class="ms-stat-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+    </div>
+    <div class="ms-stat-info">
+      <strong>{{ total_categories }}</strong>
+      <span class="ms-stat-title">Categories</span>
+      <span class="ms-stat-link">Browse by sector →</span>
+    </div>
   </a>
-  <a class="stat-card" href="{{ url_for('filter_schemes') }}">
-    <span class="stat-icon">▣</span><span class="stat-label">Ministries</span>
-    <strong>{{ total_ministries }}</strong><span class="stat-hint">Browse ministry schemes →</span>
+
+  <a class="ms-stat-card ms-stat-saffron" href="{{ url_for('filter_schemes') }}">
+    <div class="ms-stat-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+    </div>
+    <div class="ms-stat-info">
+      <strong>{{ total_ministries }}</strong>
+      <span class="ms-stat-title">Ministries / Departments</span>
+      <span class="ms-stat-link">View ministry schemes →</span>
+    </div>
   </a>
 </section>
-<div class="home-footnote"><span class="dot"></span> Scheme information is a discovery aid. Always confirm current rules with the official department.</div>
+
+<!-- Find Schemes Based on Categories (myScheme Signature Grid) -->
+<section class="ms-section" aria-label="Browse by category">
+  <div class="ms-section-head">
+    <span class="ms-eyebrow">EXPLORE SECTORS</span>
+    <h2>Find schemes based on categories</h2>
+  </div>
+
+  <div class="ms-cat-grid">
+    <a class="ms-cat-card" href="{{ url_for('filter_schemes') }}">
+      <span class="ms-cat-icon bg-green-soft">🌾</span>
+      <span class="ms-cat-name">Agriculture, Rural &amp; Environment</span>
+    </a>
+    <a class="ms-cat-card" href="{{ url_for('filter_schemes') }}">
+      <span class="ms-cat-icon bg-blue-soft">🎓</span>
+      <span class="ms-cat-name">Education &amp; Learning</span>
+    </a>
+    <a class="ms-cat-card" href="{{ url_for('filter_schemes') }}">
+      <span class="ms-cat-icon bg-rose-soft">🩺</span>
+      <span class="ms-cat-name">Health &amp; Wellness</span>
+    </a>
+    <a class="ms-cat-card" href="{{ url_for('filter_schemes') }}">
+      <span class="ms-cat-icon bg-amber-soft">💼</span>
+      <span class="ms-cat-name">Business &amp; Entrepreneurship</span>
+    </a>
+    <a class="ms-cat-card" href="{{ url_for('filter_schemes') }}">
+      <span class="ms-cat-icon bg-purple-soft">👩‍👧</span>
+      <span class="ms-cat-name">Women &amp; Child Development</span>
+    </a>
+    <a class="ms-cat-card" href="{{ url_for('filter_schemes') }}">
+      <span class="ms-cat-icon bg-teal-soft">🏠</span>
+      <span class="ms-cat-name">Housing &amp; Shelter</span>
+    </a>
+    <a class="ms-cat-card" href="{{ url_for('filter_schemes') }}">
+      <span class="ms-cat-icon bg-indigo-soft">🛠️</span>
+      <span class="ms-cat-name">Skills &amp; Employment</span>
+    </a>
+    <a class="ms-cat-card" href="{{ url_for('filter_schemes') }}">
+      <span class="ms-cat-icon bg-orange-soft">🤝</span>
+      <span class="ms-cat-name">Social Welfare &amp; Empowerment</span>
+    </a>
+  </div>
+</section>
+
+<!-- How It Works (myScheme 3-Step Flow) -->
+<section class="ms-how-section" aria-label="How it works">
+  <div class="ms-section-head">
+    <span class="ms-eyebrow">HOW IT WORKS</span>
+    <h2>Easy steps to apply for Government Schemes</h2>
+  </div>
+
+  <div class="ms-steps-row">
+    <div class="ms-step-box">
+      <div class="ms-step-badge">1</div>
+      <h3>Enter Details</h3>
+      <p>Start by entering your basic details such as age, state, gender, and annual income.</p>
+    </div>
+
+    <div class="ms-step-arrow" aria-hidden="true">→</div>
+
+    <div class="ms-step-box">
+      <div class="ms-step-badge">2</div>
+      <h3>Search</h3>
+      <p>Our filter engine narrows down the relevant central and state schemes matching your profile.</p>
+    </div>
+
+    <div class="ms-step-arrow" aria-hidden="true">→</div>
+
+    <div class="ms-step-box">
+      <div class="ms-step-badge">3</div>
+      <h3>Select &amp; Apply</h3>
+      <p>Select a scheme to view benefits, required documents, and official application links.</p>
+    </div>
+  </div>
+</section>
+
+<div class="home-footnote">
+  <span class="dot"></span>
+  <span>Scheme information is a discovery aid. Always confirm current rules with the official department.</span>
+</div>
+
 {% endblock %}

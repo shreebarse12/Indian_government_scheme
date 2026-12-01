@@ -1,15 +1,145 @@
-{% extends "base.html" %}{% block title %}Find schemes | Scheme Finder{% endblock %}
+{% extends "base.html" %}
+{% block title %}Find schemes | Scheme Finder{% endblock %}
 {% block content %}
-<div class="page-heading"><div><span class="eyebrow">DISCOVER BENEFITS</span><h1>Find government schemes</h1><p>Search by keyword or refine the list using the filters below.</p></div><span class="result-count">{{ schemes|length }} results</span></div>
-<form class="filter-panel mb-4" method="get" action="{{ url_for('filter_schemes') }}">
- <div class="search-row"><div class="search-field"><label class="visually-hidden" for="scheme-search">Search schemes</label><span aria-hidden="true">⌕</span><input id="scheme-search" class="form-control" name="q" value="{{ search }}" placeholder="Search scheme name or description..."></div><button class="btn btn-dark px-4" type="submit">Search</button></div>
- <div class="row g-3 mt-1">
- <div class="col-sm-6 col-lg"><label class="form-label">Age</label><input class="form-control" type="number" min="0" name="age" value="{{ selected.get('age','') }}" placeholder="Your age"></div>
- <div class="col-sm-6 col-lg"><label class="form-label">Annual family income (₹)</label><input class="form-control" type="number" min="0" step="0.01" name="income" value="{{ selected.get('income','') }}" placeholder="Annual income"></div>
- <div class="col-sm-6 col-lg"><label class="form-label">Gender</label><select class="form-select" name="gender"><option value="">Any</option>{% for g in ['MALE','FEMALE','TRANSGENDER','OTHER'] %}<option value="{{ g }}" {% if selected.get('gender')==g %}selected{% endif %}>{{ g.title() }}</option>{% endfor %}</select></div>
- <div class="col-sm-6 col-lg"><label class="form-label">State</label><select class="form-select" name="state_id"><option value="">Any state</option>{% for st in states %}<option value="{{ st.id }}" {% if selected.get('state_id')|string==st.id|string %}selected{% endif %}>{{ st.name }}</option>{% endfor %}</select></div>
- <div class="col-sm-6 col-lg"><label class="form-label">Category</label><select class="form-select" name="category_id"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.id }}" {% if selected.get('category_id')|string==c.id|string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
- </div><div class="filter-actions"><button class="btn btn-primary px-4" type="submit">Apply filters</button><a class="btn btn-link text-decoration-none" href="{{ url_for('filter_schemes') }}">Clear all</a></div>
+
+<!-- Top Header Banner -->
+<div class="ms-filter-header">
+  <div>
+    <span class="ms-eyebrow">DISCOVER BENEFITS</span>
+    <h1>Find government schemes</h1>
+    <p>Filter central and state schemes using your personal profile, income, and category.</p>
+  </div>
+  <div class="ms-result-badge">
+    <span class="ms-result-num">{{ schemes|length }}</span>
+    <span>Schemes Found</span>
+  </div>
+</div>
+
+<!-- Main Two-Column Discovery Layout -->
+<form class="ms-discovery-layout" method="get" action="{{ url_for('filter_schemes') }}">
+  
+  <!-- Left Sticky Filter Sidebar -->
+  <aside class="ms-sidebar" aria-label="Filter schemes">
+    <div class="ms-sidebar-head">
+      <div class="ms-sidebar-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        <h2>Filter By</h2>
+      </div>
+      <a class="ms-reset-link" href="{{ url_for('filter_schemes') }}">Reset All</a>
+    </div>
+
+    <div class="ms-filter-group">
+      <label class="form-label" for="filter-age">Age (Years)</label>
+      <input id="filter-age" class="form-control" type="number" min="0" max="120" name="age" value="{{ selected.get('age','') }}" placeholder="e.g. 21">
+    </div>
+
+    <div class="ms-filter-group">
+      <label class="form-label" for="filter-income">Annual Family Income (₹)</label>
+      <input id="filter-income" class="form-control" type="number" min="0" step="1000" name="income" value="{{ selected.get('income','') }}" placeholder="e.g. 250000">
+    </div>
+
+    <div class="ms-filter-group">
+      <label class="form-label" for="filter-gender">Gender</label>
+      <select id="filter-gender" class="form-select" name="gender">
+        <option value="">Any Gender</option>
+        {% for g in ['MALE','FEMALE','TRANSGENDER','OTHER'] %}
+          <option value="{{ g }}" {% if selected.get('gender')==g %}selected{% endif %}>{{ g.title() }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="ms-filter-group">
+      <label class="form-label" for="filter-state">State / UT</label>
+      <select id="filter-state" class="form-select" name="state_id">
+        <option value="">All States / Central</option>
+        {% for st in states %}
+          <option value="{{ st.id }}" {% if selected.get('state_id')|string==st.id|string %}selected{% endif %}>{{ st.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="ms-filter-group">
+      <label class="form-label" for="filter-category">Scheme Category</label>
+      <select id="filter-category" class="form-select" name="category_id">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if selected.get('category_id')|string==c.id|string %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="ms-sidebar-actions">
+      <button class="btn btn-primary w-100 fw-semibold" type="submit">Apply Filters</button>
+    </div>
+  </aside>
+
+  <!-- Right Results Column -->
+  <div class="ms-results-area">
+    
+    <!-- Keyword Search Bar -->
+    <div class="ms-results-search">
+      <label class="visually-hidden" for="scheme-search">Search schemes</label>
+      <svg class="ms-search-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="scheme-search" type="text" name="q" value="{{ search }}" placeholder="Search by scheme name, keyword, or benefit...">
+      {% if search or selected.get('age') or selected.get('income') or selected.get('gender') or selected.get('state_id') or selected.get('category_id') %}
+        <a href="{{ url_for('filter_schemes') }}" class="ms-clear-btn" title="Clear search and filters">Clear</a>
+      {% endif %}
+      <button type="submit" class="btn btn-primary fw-semibold">Search</button>
+    </div>
+
+    <!-- Active Filter Summary Strip -->
+    {% if search or selected.get('age') or selected.get('income') or selected.get('gender') or selected.get('state_id') or selected.get('category_id') %}
+    <div class="ms-active-bar">
+      <span class="ms-active-label">Active filters:</span>
+      {% if search %}<span class="ms-active-chip">Keyword: "{{ search }}"</span>{% endif %}
+      {% if selected.get('age') %}<span class="ms-active-chip">Age: {{ selected.get('age') }} yrs</span>{% endif %}
+      {% if selected.get('income') %}<span class="ms-active-chip">Income ≤ ₹{{ selected.get('income') }}</span>{% endif %}
+      {% if selected.get('gender') %}<span class="ms-active-chip">Gender: {{ selected.get('gender').title() }}</span>{% endif %}
+      {% if selected.get('state_id') %}<span class="ms-active-chip">State Filtered</span>{% endif %}
+      {% if selected.get('category_id') %}<span class="ms-active-chip">Category Filtered</span>{% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Scheme Cards List -->
+    <div class="ms-scheme-list">
+      {% for s in schemes %}
+      <article class="ms-scheme-card">
+        <div class="ms-scheme-card-head">
+          <div class="ms-scheme-badges">
+            <span class="category-pill">{{ s.category_name or 'General Welfare' }}</span>
+            {% if s.ministry_name %}
+              <span class="ms-ministry-tag">{{ s.ministry_name }}</span>
+            {% endif %}
+          </div>
+          <span class="scheme-id">ID #{{ s.id }}</span>
+        </div>
+
+        <h2>
+          <a href="{{ url_for('scheme_detail', scheme_id=s.id) }}">{{ s.name }}</a>
+        </h2>
+
+        <p>{{ (s.description or 'Official scheme summary and eligibility guidelines.')[:220] }}{% if s.description and s.description|length > 220 %}…{% endif %}</p>
+
+        <div class="ms-scheme-card-foot">
+          <span class="ms-verified-note">
+            <span class="dot"></span> Official Portal Reference
+          </span>
+          <a href="{{ url_for('scheme_detail', scheme_id=s.id) }}" class="ms-detail-btn">
+            View Scheme Details <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">⌕</div>
+        <h2>No matching schemes found</h2>
+        <p>Try broadening your age/income range, clearing a filter, or searching with a simpler keyword.</p>
+        <a class="btn btn-primary px-4" href="{{ url_for('filter_schemes') }}">Reset All Filters</a>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
 </form>
-<div class="scheme-grid">{% for s in schemes %}<article class="scheme-card"><div class="scheme-card-top"><span class="category-pill">{{ s.category_name or 'Uncategorized' }}</span><span class="scheme-id">#{{ s.id }}</span></div><h2>{{ s.name }}</h2><p>{{ (s.description or 'Description not available.')[:175] }}{% if s.description and s.description|length > 175 %}…{% endif %}</p><a href="{{ url_for('scheme_detail', scheme_id=s.id) }}" class="scheme-card-link">View scheme details <span>→</span></a></article>{% else %}<div class="empty-state"><div class="empty-icon">⌕</div><h2>No matching schemes</h2><p>Try a different keyword or remove one or more filters.</p><a class="btn btn-outline-dark" href="{{ url_for('filter_schemes') }}">Reset search</a></div>{% endfor %}</div>
+
 {% endblock %}
