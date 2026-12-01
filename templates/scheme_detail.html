@@ -6,183 +6,249 @@
 {% block content %}
 
 <style>
-    .scheme-page {
-        max-width: 1100px;
-        margin: 30px auto;
-    }
 
+.scheme-page {
+    max-width: 1100px;
+    margin: 30px auto;
+}
+
+/* Scheme Header */
+.scheme-header {
+    background: linear-gradient(135deg, var(--ms-green-dark), var(--ms-green));
+    color: white;
+    padding: 40px;
+    border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+}
+
+.scheme-header::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    background: rgba(255,255,255,.08);
+    border-radius: 50%;
+    right: -50px;
+    top: -80px;
+    pointer-events: none;
+}
+
+.scheme-header h1 {
+    font-weight: 700;
+    font-size: 30px;
+    margin-top: 15px;
+    color: white;
+}
+
+.scheme-header p {
+    color: #e8f5ee;
+    max-width: 750px;
+    line-height: 1.7;
+}
+
+.scheme-badge {
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.3);
+    padding: 7px 15px;
+    border-radius: 30px;
+    font-size: 13px;
+}
+
+/* Information Cards */
+.info-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 23px;
+    height: 100%;
+    transition: .25s;
+}
+
+.info-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(20,108,67,.08);
+    border-color: #c9e5d5;
+}
+
+/* Professional SVG Section Icons */
+.section-icon {
+    width: 43px;
+    height: 43px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ms-green-light);
+    color: var(--ms-green);
+    border-radius: 11px;
+    margin-bottom: 14px;
+    flex-shrink: 0;
+}
+
+.section-icon svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 12px;
+}
+
+.section-content {
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 14px;
+    white-space: pre-line;
+}
+
+/* Detail Boxes */
+.detail-box {
+    background: var(--pale);
+    border: 1px solid var(--line);
+    padding: 14px;
+    border-radius: 10px;
+    height: 100%;
+}
+
+.detail-label {
+    color: #8491a3;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.detail-value {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* Eligibility */
+.eligibility-card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+    background: #fff;
+    margin-bottom: 15px;
+}
+
+.eligibility-card p {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+/* Apply Button */
+.apply-btn {
+    background: #fff;
+    color: var(--ms-green);
+    border: none;
+    border-radius: 9px;
+    padding: 12px 22px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    transition: .2s;
+    position: relative;
+    z-index: 1;
+}
+
+.apply-btn:hover {
+    background: var(--ms-green-light);
+    color: var(--ms-green-dark);
+}
+
+.apply-btn svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+}
+
+/* Back Link */
+.back-link {
+    color: var(--ms-green);
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 20px;
+}
+
+.back-link:hover {
+    color: var(--ms-green-dark);
+    text-decoration: underline;
+}
+
+.back-link svg {
+    width: 17px;
+    height: 17px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+}
+
+/* Last Date */
+.last-date {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    padding: 14px 18px;
+    border-radius: 10px;
+    color: var(--ms-saffron);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.last-date svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    fill: none;
+    flex-shrink: 0;
+}
+
+@media(max-width: 576px) {
     .scheme-header {
-        background: linear-gradient(135deg, #123c69, #2878b5);
-        color: white;
-        padding: 40px;
-        border-radius: 18px;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .scheme-header::after {
-        content: "";
-        position: absolute;
-        width: 220px;
-        height: 220px;
-        background: rgba(255,255,255,.08);
-        border-radius: 50%;
-        right: -50px;
-        top: -80px;
+        padding: 25px;
     }
 
     .scheme-header h1 {
-        font-weight: 700;
-        font-size: 30px;
-        margin-top: 15px;
+        font-size: 23px;
     }
+}
 
-    .scheme-header p {
-        color: #e2edfa;
-        max-width: 750px;
-        line-height: 1.7;
-    }
-
-    .scheme-badge {
-        background: rgba(255,255,255,.18);
-        border: 1px solid rgba(255,255,255,.3);
-        padding: 7px 15px;
-        border-radius: 30px;
-        font-size: 13px;
-    }
-
-    .info-card {
-        background: #fff;
-        border: 1px solid #e9edf3;
-        border-radius: 14px;
-        padding: 23px;
-        height: 100%;
-        transition: .25s;
-    }
-
-    .info-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(0,0,0,.06);
-    }
-
-    .section-icon {
-        width: 43px;
-        height: 43px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: #eaf2ff;
-        color: #2363b5;
-        border-radius: 11px;
-        font-size: 20px;
-        margin-bottom: 14px;
-    }
-
-    .section-title {
-        font-size: 17px;
-        font-weight: 700;
-        color: #243247;
-        margin-bottom: 12px;
-    }
-
-    .section-content {
-        color: #64748b;
-        line-height: 1.7;
-        font-size: 14px;
-        white-space: pre-line;
-    }
-
-    .detail-box {
-        background: #f8fafc;
-        border: 1px solid #edf0f5;
-        padding: 14px;
-        border-radius: 10px;
-        height: 100%;
-    }
-
-    .detail-label {
-        color: #8491a3;
-        font-size: 12px;
-        margin-bottom: 5px;
-    }
-
-    .detail-value {
-        color: #26364a;
-        font-weight: 600;
-        font-size: 14px;
-        overflow-wrap: anywhere;
-    }
-
-    .eligibility-card {
-        border: 1px solid #e8edf4;
-        border-radius: 12px;
-        padding: 20px;
-        background: #fff;
-        margin-bottom: 15px;
-    }
-
-    .eligibility-card p {
-        font-size: 14px;
-        color: #536174;
-    }
-
-    .apply-btn {
-        background: #fff;
-        color: #185ca8;
-        border: none;
-        border-radius: 9px;
-        padding: 12px 22px;
-        font-weight: 600;
-        text-decoration: none;
-        display: inline-block;
-        transition: .2s;
-    }
-
-    .apply-btn:hover {
-        background: #eaf2ff;
-        color: #123c69;
-    }
-
-    .back-link {
-        color: #2563a6;
-        font-weight: 600;
-        text-decoration: none;
-        display: inline-block;
-        margin-bottom: 20px;
-    }
-
-    .back-link:hover {
-        text-decoration: underline;
-    }
-
-    .last-date {
-        background: #fff8e8;
-        border: 1px solid #f5e4b9;
-        padding: 14px 18px;
-        border-radius: 10px;
-        color: #936514;
-        font-size: 13px;
-    }
-
-    @media(max-width: 576px) {
-        .scheme-header {
-            padding: 25px;
-        }
-
-        .scheme-header h1 {
-            font-size: 23px;
-        }
-    }
 </style>
+
 
 <div class="scheme-page">
 
+    <!-- Back Link -->
     <a href="{{ url_for('home') }}" class="back-link">
-        ← Back to all schemes
+        <svg viewBox="0 0 24 24">
+            <path d="m15 18-6-6 6-6"/>
+            <path d="M20 12H9"/>
+        </svg>
+        Back to all schemes
     </a>
+
 
     <!-- Scheme Header -->
     <div class="scheme-header mb-4">
+
         <span class="scheme-badge">
             {{ scheme.category_name or 'Government Scheme' }}
         </span>
@@ -198,143 +264,275 @@
            target="_blank"
            rel="noopener noreferrer"
            class="apply-btn">
-            Apply for this Scheme ↗
+
+            Apply for this Scheme
+
+            <svg viewBox="0 0 24 24">
+                <path d="M14 3h7v7"/>
+                <path d="M10 14 21 3"/>
+                <path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/>
+            </svg>
+
         </a>
         {% endif %}
+
     </div>
+
 
     <!-- Scheme Information -->
     <div class="row g-3 mb-4">
 
+        <!-- Scheme Benefits -->
         <div class="col-md-6">
             <div class="info-card">
-                <div class="section-icon">🎁</div>
+
+                <div class="section-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M20 12v10H4V12"/>
+                        <path d="M2 7h20v5H2z"/>
+                        <path d="M12 22V7"/>
+                        <path d="M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5C10 6 12 7 12 7z"/>
+                        <path d="M12 7h4.5a2.5 2.5 0 1 0-2.5-2.5C14 6 12 7 12 7z"/>
+                    </svg>
+                </div>
+
                 <h5 class="section-title">Scheme Benefits</h5>
+
                 <div class="section-content">
                     {{ scheme.benefits or 'Benefits are not specified in the database.' }}
                 </div>
+
             </div>
         </div>
 
+
+        <!-- Required Documents -->
         <div class="col-md-6">
             <div class="info-card">
-                <div class="section-icon">📄</div>
+
+                <div class="section-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <path d="M14 2v6h6"/>
+                        <path d="M8 13h8M8 17h8"/>
+                    </svg>
+                </div>
+
                 <h5 class="section-title">Required Documents</h5>
+
                 <div class="section-content">
                     {{ scheme.documents_required or 'Documents are not specified in the database.' }}
                 </div>
+
             </div>
         </div>
 
+
+        <!-- Application Process -->
         <div class="col-12">
             <div class="info-card">
-                <div class="section-icon">📋</div>
+
+                <div class="section-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M8 6h13"/>
+                        <path d="M8 12h13"/>
+                        <path d="M8 18h13"/>
+                        <path d="M3 6h.01"/>
+                        <path d="M3 12h.01"/>
+                        <path d="M3 18h.01"/>
+                    </svg>
+                </div>
+
                 <h5 class="section-title">Application Process</h5>
+
                 <div class="section-content">
                     {{ scheme.application_process or 'Please refer to the official scheme guidelines.' }}
                 </div>
+
             </div>
         </div>
 
     </div>
+
 
     <!-- Ministry and Category -->
     <div class="info-card mb-4">
-        <h5 class="section-title">🏛️ Scheme Information</h5>
+
+        <div class="section-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M3 21h18"/>
+                <path d="M5 21V8l7-5 7 5v13"/>
+                <path d="M9 21v-5h6v5"/>
+                <path d="M9 10h.01M15 10h.01"/>
+            </svg>
+        </div>
+
+        <h5 class="section-title">Scheme Information</h5>
 
         <div class="row g-3">
+
+            <!-- Ministry -->
             <div class="col-md-6">
                 <div class="detail-box">
+
                     <div class="detail-label">MINISTRY</div>
+
                     <div class="detail-value">
                         {{ scheme.ministry_name or 'Not specified' }}
                     </div>
+
                 </div>
             </div>
 
+
+            <!-- Category -->
             <div class="col-md-6">
                 <div class="detail-box">
+
                     <div class="detail-label">CATEGORY</div>
+
                     <div class="detail-value">
                         {{ scheme.category_name or 'Not specified' }}
                     </div>
+
                 </div>
             </div>
 
+
+            <!-- Applicable States -->
             <div class="col-12">
                 <div class="detail-box">
+
                     <div class="detail-label">APPLICABLE STATES</div>
+
                     <div class="detail-value">
                         {{ applicable_states|join(', ') if applicable_states else 'State mapping not available' }}
                     </div>
+
                 </div>
             </div>
+
         </div>
+
     </div>
+
 
     <!-- Eligibility Criteria -->
     <div class="info-card mb-4">
-        <div class="section-icon">👥</div>
+
+        <div class="section-icon">
+            <svg viewBox="0 0 24 24">
+                <circle cx="9" cy="8" r="4"/>
+                <path d="M3 21v-2a6 6 0 0 1 12 0v2"/>
+                <path d="M16 4.5a4 4 0 0 1 0 7.5"/>
+                <path d="M18 15a5 5 0 0 1 3 4.5V21"/>
+            </svg>
+        </div>
+
         <h5 class="section-title">Eligibility Criteria</h5>
+
         <p class="section-content mb-4">
             Check the eligibility requirements before applying for this scheme.
         </p>
 
+
         {% for e in eligibility %}
+
         <div class="eligibility-card">
 
             <div class="row g-3">
 
+                <!-- Age Limit -->
                 <div class="col-md-6">
+
                     <div class="detail-label">AGE LIMIT</div>
+
                     <div class="detail-value">
                         {{ e.min_age if e.min_age is not none else 'Not specified' }}
                         –
                         {{ e.max_age if e.max_age is not none else 'Not specified' }}
                         years
                     </div>
+
                 </div>
 
+
+                <!-- Gender -->
                 <div class="col-md-6">
+
                     <div class="detail-label">GENDER</div>
+
                     <div class="detail-value">
                         {{ e.gender or 'Not specified' }}
                     </div>
+
                 </div>
 
+
+                <!-- Annual Income -->
                 <div class="col-md-6">
+
                     <div class="detail-label">MAXIMUM ANNUAL INCOME</div>
+
                     <div class="detail-value">
                         {{ '₹{:,.2f}'.format(e.max_annual_income) if e.max_annual_income is not none else 'Not specified' }}
                     </div>
+
                 </div>
 
+
+                <!-- Additional Requirements -->
                 <div class="col-12">
+
                     <div class="detail-label">ADDITIONAL REQUIREMENTS</div>
+
                     <div class="section-content">
                         {{ e.eligibility_description or 'No additional requirements specified.' }}
                     </div>
+
                 </div>
 
             </div>
+
         </div>
+
         {% else %}
+
         <div class="alert alert-light border mb-0">
             Eligibility details are not available in the database.
         </div>
+
         {% endfor %}
+
     </div>
 
-    <!-- Last Date -->
+
+    <!-- Last Application Date -->
     <div class="last-date mb-4">
-        <strong>📅 Last Application Date:</strong>
-        {{ scheme.last_apply_date or 'Not specified in the database' }}
+
+        <svg viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="16" rx="2"/>
+            <path d="M16 3v4M8 3v4M3 11h18"/>
+            <path d="m9 16 2 2 4-4"/>
+        </svg>
+
+        <div>
+            <strong>Last Application Date:</strong>
+            {{ scheme.last_apply_date or 'Not specified in the database' }}
+        </div>
+
     </div>
 
+
+    <!-- Footer Note -->
     <div class="text-center text-muted small pb-4">
+
         Scheme Finder | Government Scheme Information Portal
+
         <br>
+
         Please verify the latest eligibility and application details on the official website.
+
     </div>
 
 </div>
