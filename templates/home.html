@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Scheme Finder{% endblock %}
+{% block content %}
+<section class="welcome-panel">
+  <div class="welcome-copy">
+    <span class="eyebrow">GOVERNMENT SCHEME DISCOVERY</span>
+    <h1>Find support. Discover opportunities.</h1>
+    <p>Explore government schemes and narrow them down using your profile, location and needs.</p>
+    <a class="btn btn-light btn-lg fw-semibold" href="{{ url_for('filter_schemes') }}">Explore schemes <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="welcome-mark" aria-hidden="true"><span>₹</span><small>PUBLIC<br>BENEFITS</small></div>
+</section>
+<section class="stats-grid" aria-label="Scheme database overview">
+  <a class="stat-card stat-primary" href="{{ url_for('filter_schemes') }}">
+    <span class="stat-icon">▤</span><span class="stat-label">Total schemes</span>
+    <strong>{{ total_schemes }}</strong><span class="stat-hint">Click to search all schemes →</span>
+  </a>
+  <a class="stat-card" href="{{ url_for('filter_schemes') }}">
+    <span class="stat-icon">▦</span><span class="stat-label">Categories</span>
+    <strong>{{ total_categories }}</strong><span class="stat-hint">Explore schemes by category →</span>
+  </a>
+  <a class="stat-card" href="{{ url_for('filter_schemes') }}">
+    <span class="stat-icon">▣</span><span class="stat-label">Ministries</span>
+    <strong>{{ total_ministries }}</strong><span class="stat-hint">Browse ministry schemes →</span>
+  </a>
+</section>
+<div class="home-footnote"><span class="dot"></span> Scheme information is a discovery aid. Always confirm current rules with the official department.</div>
+{% endblock %}

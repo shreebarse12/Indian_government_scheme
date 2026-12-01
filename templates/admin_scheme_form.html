@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}{{ 'Edit' if scheme else 'Add' }} scheme | Scheme Finder{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">ADMINISTRATION</span><h1>{{ 'Update scheme' if scheme else 'Add a new scheme' }}</h1><p>Maintain the scheme information shown to visitors.</p></div><a class="btn btn-outline-dark" href="{{ url_for('admin_schemes') }}">← Back to schemes</a></div>
+<form method="post" class="admin-form">
+ <div class="row g-3"><div class="col-12"><label class="form-label">Scheme name *</label><input class="form-control" name="name" required maxlength="300" value="{{ scheme.name if scheme else '' }}"></div>
+ <div class="col-md-6"><label class="form-label">Category</label><select class="form-select" name="category_id"><option value="">Select category</option>{% for c in categories %}<option value="{{ c.id }}" {% if scheme and scheme.category_id==c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+ <div class="col-md-6"><label class="form-label">Ministry</label><select class="form-select" name="ministry_id"><option value="">Select ministry</option>{% for m in ministries %}<option value="{{ m.id }}" {% if scheme and scheme.ministry_id==m.id %}selected{% endif %}>{{ m.name }}</option>{% endfor %}</select></div>
+ <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="3">{{ scheme.description if scheme else '' }}</textarea></div>
+ <div class="col-12"><label class="form-label">Benefits</label><textarea class="form-control" name="benefits" rows="3">{{ scheme.benefits if scheme else '' }}</textarea></div>
+ <div class="col-12"><label class="form-label">Documents required</label><textarea class="form-control" name="documents_required" rows="3">{{ scheme.documents_required if scheme else '' }}</textarea></div>
+ <div class="col-12"><label class="form-label">Application process</label><textarea class="form-control" name="application_process" rows="3">{{ scheme.application_process if scheme else '' }}</textarea></div>
+ <div class="col-md-8"><label class="form-label">Official application URL</label><input class="form-control" type="url" name="application_url" placeholder="https://..." value="{{ scheme.application_url if scheme else '' }}"></div>
+ <div class="col-md-4"><label class="form-label">Last apply date</label><input class="form-control" type="date" name="last_apply_date" value="{{ scheme.last_apply_date.strftime('%Y-%m-%d') if scheme and scheme.last_apply_date else '' }}"></div>
+ </div><div class="form-footer"><button class="btn btn-primary px-4" type="submit">{{ 'Save changes' if scheme else 'Add scheme' }}</button><a class="btn btn-link text-decoration-none" href="{{ url_for('admin_schemes') }}">Cancel</a></div>
+ <p class="small text-muted mt-3 mb-0">This form updates scheme details and classification. Eligibility records and state mappings remain unchanged when editing an existing scheme.</p>
+</form>
+{% endblock %}

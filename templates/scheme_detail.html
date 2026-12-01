@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}{{ scheme.name }} | Scheme Finder{% endblock %}
+{% block content %}<a href="{{ url_for('home') }}" class="text-decoration-none">← Back to schemes</a><article class="card shadow-sm mt-3"><div class="card-body p-4">
+<span class="badge text-bg-primary">{{ scheme.category_name or 'Scheme' }}</span><h1 class="h2 mt-2">{{ scheme.name }}</h1>
+<p>{{ scheme.description or 'Description not available.' }}</p><hr>
+<h2 class="h5">Benefits</h2><p>{{ scheme.benefits or 'Not specified in the database.' }}</p>
+<h2 class="h5">Documents required</h2><p>{{ scheme.documents_required or 'Not specified in the database.' }}</p>
+<h2 class="h5">Application process</h2><p>{{ scheme.application_process or 'Please refer to the official scheme guidelines.' }}</p>
+{% if scheme.application_url %}<a class="btn btn-primary mb-3" href="{{ scheme.application_url }}" target="_blank" rel="noopener">Official application page</a>{% endif %}
+<h2 class="h5">Ministry and category</h2><p>{{ scheme.ministry_name or 'Not specified' }} · {{ scheme.category_name or 'Not specified' }}</p>
+<h2 class="h5">Applicable states</h2><p>{{ applicable_states|join(', ') if applicable_states else 'State mapping not available' }}</p>
+<h2 class="h5">Eligibility criteria</h2>
+{% for e in eligibility %}<div class="border rounded p-3 mb-2"><p class="mb-1"><strong>Age:</strong> {{ e.min_age if e.min_age is not none else 'Not specified' }} – {{ e.max_age if e.max_age is not none else 'Not specified' }}</p><p class="mb-1"><strong>Gender:</strong> {{ e.gender or 'Not specified' }}</p><p class="mb-1"><strong>Maximum annual income:</strong> {{ '₹{:,.2f}'.format(e.max_annual_income) if e.max_annual_income is not none else 'Not specified' }}</p><p class="mb-0">{{ e.eligibility_description or '' }}</p></div>{% else %}<p>Eligibility details are not available in the database.</p>{% endfor %}
+<p class="text-muted small mt-3">Last apply date in database: {{ scheme.last_apply_date or 'Not specified' }}</p>
+</div></article>{% endblock %}

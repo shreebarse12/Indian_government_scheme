@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Manage schemes | Scheme Finder{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">ADMINISTRATION</span><h1>Manage schemes</h1><p>Add, update or remove scheme records in the database.</p></div><a class="btn btn-primary" href="{{ url_for('admin_scheme_new') }}">＋ Add new scheme</a></div>
+<div class="admin-table-wrap"><table class="table align-middle mb-0"><thead><tr><th>Scheme</th><th>Category</th><th>Ministry</th><th class="text-end">Actions</th></tr></thead><tbody>
+{% for s in schemes %}<tr><td><strong>{{ s.name }}</strong><small class="d-block text-muted">ID: {{ s.id }}</small></td><td>{{ s.category_name or '—' }}</td><td>{{ s.ministry_name or '—' }}</td><td class="text-end"><a class="btn btn-sm btn-outline-dark" href="{{ url_for('admin_scheme_edit', scheme_id=s.id) }}">Edit</a> <form class="d-inline" method="post" action="{{ url_for('admin_scheme_delete', scheme_id=s.id) }}" onsubmit="return confirm('Delete this scheme? This cannot be undone.');"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="text-center py-5">No schemes are in the database.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
